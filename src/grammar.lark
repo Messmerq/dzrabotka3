@@ -1,0 +1,30 @@
+start: statement*
+?statement: "global" NAME "=" value -> declaration
+          | value                  -> output
+?value: BINARY                    -> binary
+      | STRING                    -> string
+      | array
+      | "@{" expr "}"             -> evaluated
+array: "(" [value ("," value)* [","]] ")"
+?expr: sum
+?sum: sum "+" product             -> add
+    | sum "-" product             -> subtract
+    | product
+?product: product "*" unary       -> multiply
+        | product "/" unary       -> divide
+        | unary
+?unary: "-" unary                 -> negate
+      | "+" unary                 -> positive
+      | atom
+?atom: BINARY                     -> binary
+     | DECIMAL                    -> decimal
+     | NAME                       -> reference
+     | "abs" "(" expr ")"         -> absolute
+     | "print" "(" expr ")"       -> print_value
+     | "(" expr ")"
+BINARY.2: /0[bB][01]+/
+DECIMAL: /[0-9]+/
+NAME: /[_a-z]+/
+STRING: /"([^"\\\n\r]|\\["\\nrt])*"/
+%import common.WS
+%ignore WS
