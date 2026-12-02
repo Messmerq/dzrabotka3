@@ -28,4 +28,6 @@ def render_xml(statements):
             node.set('name', name)
         add_value(node, value)
     element_tree.indent(root, space='  ')
-    return element_tree.tostring(root, encoding='unicode', xml_declaration=True) + '\n'
+    xml = element_tree.tostring(root, encoding='unicode',
+                                xml_declaration=True)
+    return xml + '\n'
