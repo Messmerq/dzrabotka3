@@ -108,7 +108,8 @@ def numeric_operation(operation, *values):
     try:
         return operation(*values)
     except (DivisionByZero, InvalidOperation, ZeroDivisionError) as error:
-        raise TranslationError('недопустимая арифметическая операция') from error
+        message = 'недопустимая арифметическая операция'
+        raise TranslationError(message) from error
 
 
 def format_value(value):
