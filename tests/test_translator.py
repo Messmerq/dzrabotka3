@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from xml.etree import ElementTree as element_tree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
@@ -20,7 +20,7 @@ class TranslatorTests(unittest.TestCase):
 
     def test_literals_arrays_and_xml_escaping(self):
         source = 'global a = (0b10, "A & B", (0B11, "текст"))'
-        root = ET.fromstring(render_xml(evaluate(source)))
+        root = element_tree.fromstring(render_xml(evaluate(source)))
         self.assertEqual(root.find('.//number').text, '2')
         self.assertEqual(root.find('.//string').text, 'A & B')
         inner = root.findall('.//array')[1]
@@ -57,7 +57,7 @@ class TranslatorTests(unittest.TestCase):
             with self.subTest(path=path.name):
                 with contextlib.redirect_stderr(io.StringIO()):
                     xml = render_xml(evaluate(path.read_text(encoding='utf-8')))
-                self.assertEqual(ET.fromstring(xml).tag, 'config')
+                self.assertEqual(element_tree.fromstring(xml).tag, 'config')
 
     def test_cli_writes_xml_and_preserves_output_on_error(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -68,12 +68,12 @@ class TranslatorTests(unittest.TestCase):
                        '-i', str(source), '-o', str(output)]
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(ET.parse(output).find('.//number').text, '3')
+            self.assertEqual(element_tree.parse(output).find('.//number').text, '3')
             source.write_text('global x = 0b2', encoding='utf-8')
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('синтаксиса', result.stderr)
-            self.assertEqual(ET.parse(output).find('.//number').text, '3')
+            self.assertEqual(element_tree.parse(output).find('.//number').text, '3')
 
 
 if __name__ == '__main__':
