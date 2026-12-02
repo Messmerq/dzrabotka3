@@ -68,12 +68,14 @@ class TranslatorTests(unittest.TestCase):
                        '-i', str(source), '-o', str(output)]
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(element_tree.parse(output).find('.//number').text, '3')
+            number = element_tree.parse(output).find('.//number')
+            self.assertEqual(number.text, '3')
             source.write_text('global x = 0b2', encoding='utf-8')
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('синтаксиса', result.stderr)
-            self.assertEqual(element_tree.parse(output).find('.//number').text, '3')
+            number = element_tree.parse(output).find('.//number')
+            self.assertEqual(number.text, '3')
 
 
 if __name__ == '__main__':
